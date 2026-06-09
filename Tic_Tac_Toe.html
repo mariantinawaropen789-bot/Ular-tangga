@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe - Kuis Papua</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --neon-blue: #00f2ff;
+            --neon-pink: #ff007f;
+            --neon-yellow: #facc15;
+            --text-color: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+        }
+
+        .game-info {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+            height: 1.5em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: var(--card-bg);
+            color: white;
+            border: 2px solid var(--neon-blue);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        button:hover {
+            background: var(--neon-blue);
+            color: var(--bg-color);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        button.active {
+            background: var(--neon-blue);
+            color: var(--bg-color);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+            aspect-ratio: 1/1;
+            max-width: 350px;
+        }
+
+        .cell {
+            background: var(--card-bg);
+            aspect-ratio: 1/1;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .cell:hover {
+            background: #334155;
+        }
+
+        .cell.x {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+        }
+
+        .cell.o {
+            color: var(--neon-pink);
+            text-shadow: 0 0 10px var(--neon-pink), 0 0 20px var(--neon-pink);
+        }
+
+        .cell.taken {
+            cursor: not-allowed;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 12px;
+            border-bottom: 3px solid var(--neon-blue);
+        }
+
+        .score-item span {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 20px;
+            border: 2px solid var(--neon-yellow);
+            text-align: center;
+            box-shadow: 0 0 30px var(--neon-yellow);
+            max-width: 90%;
+            width: 380px;
+        }
+
+        .quiz-question {
+            font-size: 1.2rem;
+            color: var(--neon-yellow);
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        #quizInput {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: 2px solid var(--neon-blue);
+            background: #0f172a;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+        }
+
+        .hint {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        #feedback {
+            margin-top: 10px;
+            font-weight: bold;
+            min-height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TIC TAC TOE PAPUA</h1>
+    
+    <div class="controls">
+        <button id="pveBtn" class="active">Lawan AI</button>
+        <button id="pvpBtn">2 Pemain</button>
+    </div>
+
+    <div class="game-info" id="statusText">Giliran X (Kamu)</div>
+
+    <div class="board" id="board">
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+    </div>
+
+    <div class="score-board">
+        <div class="score-item">
+            Pemain X
+            <span id="scoreX">0</span>
+        </div>
+        <div class="score-item">
+            Seri
+            <span id="draws">0</span>
+        </div>
+        <div class="score-item">
+            Pemain O
+            <span id="scoreO">0</span>
+        </div>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <button id="resetBtn">Reset Permainan</button>
+    </div>
+</div>
+
+<!-- Modal Kuis -->
+<div class="modal" id="quizModal">
+    <div class="modal-content">
+        <h3>Tantangan Kuis Papua!</h3>
+        <p class="quiz-question" id="quizQuestionText">Pertanyaan muncul di sini...</p>
+        <input type="text" id="quizInput" placeholder="Ketik jawaban di sini...">
+        <p class="hint">Petunjuk: Jawaban tidak peka huruf besar/kecil.</p>
+        <button id="submitQuizBtn">Kirim Jawaban</button>
+        <p id="feedback"></p>
+    </div>
+</div>
+
+<!-- Modal Hasil Akhir -->
+<div class="modal" id="resultModal">
+    <div class="modal-content" style="border-color: var(--neon-blue); box-shadow: 0 0 30px var(--neon-blue);">
+        <h2 id="winnerTextText">X Menang!</h2>
+        <button id="closeModalBtn">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+    const cells = document.querySelectorAll('.cell');
+    const statusText = document.getElementById('statusText');
+    const pveBtn = document.getElementById('pveBtn');
+    const pvpBtn = document.getElementById('pvpBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const scoreXEl = document.getElementById('scoreX');
+    const scoreOEl = document.getElementById('scoreO');
+    const drawsEl = document.getElementById('draws');
+    
+    const resultModal = document.getElementById('resultModal');
+    const winnerTextText = document.getElementById('winnerTextText');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    const quizModal = document.getElementById('quizModal');
+    const quizQuestionText = document.getElementById('quizQuestionText');
+    const quizInput = document.getElementById('quizInput');
+    const submitQuizBtn = document.getElementById('submitQuizBtn');
+    const feedback = document.getElementById('feedback');
+
+    let currentPlayer = 'X';
+    let gameState = ["", "", "", "", "", "", "", "", ""];
+    let gameActive = true;
+    let isAIActive = true;
+    let scores = { X: 0, O: 0, draws: 0 };
+    
+    let pendingMoveIndex = null;
+    let currentCorrectAnswer = "";
+
+    // Data Kuis Papua
+    const papuaQuizzes = [
+        { q: "Apa Ibu Kota Kabupaten Jayapura?", a: "sentani" },
+        { q: "Apa nama burung cendrawasih yang menjadi ikon Papua?", a: "cendrawasih" },
+        { q: "Gunung tertinggi di Papua (dan Indonesia) adalah?", a: "puncak jaya" },
+        { q: "Apa nama danau terkenal yang ada di dekat Sentani?", a: "danau sentani" },
+        { q: "Kabupaten yang terkenal dengan ukiran kayunya adalah kabupaten?", a: "asmat" },
+        { q: "Apa Ibu Kota Provinsi Papua Barat?", a: "manokwari" },
+        { q: "Apa Ibu Kota Provinsi Papua Tengah?", a: "nabire" },
+        { q: "Apa Ibu Kota Provinsi Papua Pegunungan?", a: "wamena" },
+        { q: "Apa Ibu Kota Provinsi Papua Selatan?", a: "merauke" },
+        { q: "Rumah adat khas suku Dani disebut?", a: "honai" },
+        { q: "Makanan pokok tradisional Papua yang terbuat dari sagu adalah?", a: "papeda" },
+        { q: "Alat musik tradisional Papua yang dipukul adalah?", a: "tifa" },
+        { q: "Taman Nasional di Papua yang sangat luas adalah Taman Nasional?", a: "lorentz" },
+        { q: "Kepulauan di Papua Barat yang sangat terkenal di dunia untuk menyelam adalah?", a: "raja ampat" }
+    ];
+
+    const winConditions = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6]
+    ];
+
+    function handleCellClick(e) {
+        const index = parseInt(e.target.getAttribute('data-index'));
+        if (gameState[index] !== "" || !gameActive) return;
+
+        // Semua pemain (X atau O dalam mode PvP) harus menjawab kuis
+        if (currentPlayer === 'X' || (!isAIActive && currentPlayer === 'O')) {
+            askQuizQuestion(index);
+        }
+    }
+
+    function askQuizQuestion(index) {
+        pendingMoveIndex = index;
+        const randomQuiz = papuaQuizzes[Math.floor(Math.random() * papuaQuizzes.length)];
+        quizQuestionText.innerText = randomQuiz.q;
+        currentCorrectAnswer = randomQuiz.a;
+        
+        quizInput.value = "";
+        feedback.innerText = "";
+        quizModal.style.display = 'flex';
+        quizInput.focus();
+    }
+
+    submitQuizBtn.addEventListener('click', checkQuizAnswer);
+    quizInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') checkQuizAnswer();
+    });
+
+    function checkQuizAnswer() {
+        const userAnswer = quizInput.value.trim().toLowerCase();
+        
+        if (userAnswer === currentCorrectAnswer) {
+            quizModal.style.display = 'none';
+            finalizeMove(pendingMoveIndex);
+        } else {
+            feedback.style.color = "#ff4444";
+            feedback.innerText = "Jawaban kurang tepat. Coba lagi!";
+            quizInput.value = "";
+        }
+    }
+
+    function finalizeMove(index) {
+        makeMove(index, currentPlayer);
+        
+        if (checkWin()) return;
+        if (checkDraw()) return;
+
+        changePlayer();
+
+        if (isAIActive && currentPlayer === 'O' && gameActive) {
+            statusText.innerText = "AI sedang berpikir...";
+            setTimeout(aiMove, 1000);
+        }
+    }
+
+    function makeMove(index, player) {
+        gameState[index] = player;
+        cells[index].innerText = player;
+        cells[index].classList.add(player.toLowerCase(), 'taken');
+    }
+
+    function changePlayer() {
+        currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+        statusText.innerText = `Giliran ${currentPlayer}`;
+    }
+
+    function checkWin() {
+        for (let condition of winConditions) {
+            let [a, b, c] = condition;
+            if (gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c]) {
+                gameActive = false;
+                scores[gameState[a]]++;
+                updateScores();
+                showResult(`${gameState[a]} Menang!`);
+                highlightWinner(condition);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function checkDraw() {
+        if (!gameState.includes("")) {
+            gameActive = false;
+            scores.draws++;
+            updateScores();
+            showResult("Permainan Seri!");
+            return true;
+        }
+        return false;
+    }
+
+    function highlightWinner(indices) {
+        indices.forEach(i => cells[i].style.background = "rgba(0, 242, 255, 0.2)");
+    }
+
+    function updateScores() {
+        scoreXEl.innerText = scores.X;
+        scoreOEl.innerText = scores.O;
+        drawsEl.innerText = scores.draws;
+    }
+
+    function showResult(text) {
+        winnerTextText.innerText = text;
+        resultModal.style.display = 'flex';
+    }
+
+    function resetGame() {
+        currentPlayer = 'X';
+        gameState = ["", "", "", "", "", "", "", "", ""];
+        gameActive = true;
+        statusText.innerText = "Giliran X";
+        cells.forEach(cell => {
+            cell.innerText = "";
+            cell.classList.remove('x', 'o', 'taken');
+            cell.style.background = "";
+        });
+        resultModal.style.display = 'none';
+        quizModal.style.display = 'none';
+    }
+
+    function aiMove() {
+        let move = findBestMove();
+        if (move === null) {
+            const availableMoves = gameState.map((val, idx) => val === "" ? idx : null).filter(val => val !== null);
+            move = availableMoves[Math.floor(Math.random() * availableMoves.length)];
+        }
+
+        makeMove(move, 'O');
+        if (!checkWin() && !checkDraw()) {
+            changePlayer();
+        }
+    }
+
+    function findBestMove() {
+        for (let player of ['O', 'X']) {
+            for (let condition of winConditions) {
+                let [a, b, c] = condition;
+                let vals = [gameState[a], gameState[b], gameState[c]];
+                let countPlayer = vals.filter(v => v === player).length;
+                let countEmpty = vals.filter(v => v === "").length;
+                if (countPlayer === 2 && countEmpty === 1) {
+                    if (gameState[a] === "") return a;
+                    if (gameState[b] === "") return b;
+                    if (gameState[c] === "") return c;
+                }
+            }
+        }
+        if (gameState[4] === "") return 4;
+        return null;
+    }
+
+    cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+    
+    pveBtn.addEventListener('click', () => {
+        isAIActive = true;
+        pveBtn.classList.add('active');
+        pvpBtn.classList.remove('active');
+        resetGame();
+    });
+
+    pvpBtn.addEventListener('click', () => {
+        isAIActive = false;
+        pvpBtn.classList.add('active');
+        pveBtn.classList.remove('active');
+        resetGame();
+    });
+
+    resetBtn.addEventListener('click', resetGame);
+    closeModalBtn.addEventListener('click', resetGame);
+</script>
+
+</body>
+</html>
